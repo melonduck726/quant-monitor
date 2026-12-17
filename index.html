@@ -1410,7 +1410,6 @@ async function loadLiquidation(){
 }
 
 
-const RSS2JSON_KEY = 'xsew77fe5bkimhm5sgaghhi9po7y8tzhnsokh4lg';
 async function fetchOrderBook(instId){
   const res = await fetch(`${OKX_BASE}/api/v5/market/books?instId=${instId}&sz=400`);
   if(!res.ok) throw new Error('book request failed');
@@ -1608,16 +1607,21 @@ async function loadNews(){
     }
   } catch(primaryErr){ /* fall through to the RSS2JSON backup below */ }
 
-  // Fallback: original 2-feed RSS2JSON pipeline, only used if the primary
-  // source above is unreachable or returns nothing.
+  // Fallback: Cointelegraph / CoinDesk RSS via a keyless CORS proxy,
+  // parsed in-browser. (Replaced the RSS2JSON pipeline 2026-12-18: its
+  // api_key was embedded in this public repo.)
   try{
-    const results = await Promise.allSettled(NEWS_FEEDS.map(f =>
-      fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(f.url)}&count=6&api_key=${RSS2JSON_KEY}`)
-        .then(r => r.json())
-        .then(json => (json.items||[]).map(it => ({
-          title: it.title, link: it.link, pubDate: it.pubDate, source: f.name
-        })))
-    ));
+    const results = await Promise.allSettled(NEWS_FEEDS.map(async f => {
+      const res = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(f.url)}`);
+      if(!res.ok) throw new Error('rss proxy ' + res.status);
+      const xml = new DOMParser().parseFromString(await res.text(), 'text/xml');
+      return [...xml.querySelectorAll('item')].slice(0, 6).map(it => ({
+        title: it.querySelector('title')?.textContent?.trim() || '',
+        link: it.querySelector('link')?.textContent?.trim() || '',
+        pubDate: it.querySelector('pubDate')?.textContent?.trim() || '',
+        source: f.name
+      })).filter(it => it.title && it.link);
+    }));
     let items = [];
     results.forEach(r => { if(r.status === 'fulfilled') items = items.concat(r.value); });
     if(items.length === 0){
@@ -1979,7 +1983,7 @@ syncCloud();
 startTimer();
 setInterval(syncCloud, 60 * 1000);
 setInterval(loadOverview, 2 * 1000);
-setInterval(loadNews, 10 * 1000);
+setInterval(loadNews, 5 * 60 * 1000);
 setInterval(loadLiquidation, 60 * 60 * 1000);
 setInterval(loadOrderBook, 5 * 1000);
 setInterval(loadSentiment, 60 * 1000);
