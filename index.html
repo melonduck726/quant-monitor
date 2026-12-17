@@ -1083,44 +1083,6 @@ async function loadData(){
         <div class="updated">更新于 ${timeStr}</div>
       </div>
 
-      <div class="signal-card ${overall}">
-        <div>
-          <div class="label">多周期综合</div>
-          <div class="value ${overall}">${overallLabel}</div>
-        </div>
-        <div class="score">${score >= 0 ? '+' : ''}${score.toFixed(1)} / ${TOTAL_WEIGHT}</div>
-      </div>
-
-      <div class="gauge-card">
-        <div class="label">下一个 15 分钟倾向</div>
-        <div class="gauge-track">
-          <div class="gauge-up" style="width:${up15}%"></div>
-          <div class="gauge-down" style="width:${down15}%"></div>
-        </div>
-        <div class="gauge-labels">
-          <span class="u">上涨倾向 ${up15.toFixed(0)}%</span>
-          <span class="d">下跌倾向 ${down15.toFixed(0)}%</span>
-        </div>
-        <div class="label" style="margin-top:16px;">下一个 1 小时倾向</div>
-        <div class="gauge-track">
-          <div class="gauge-up" style="width:${up1h}%"></div>
-          <div class="gauge-down" style="width:${down1h}%"></div>
-        </div>
-        <div class="gauge-labels">
-          <span class="u">上涨倾向 ${up1h.toFixed(0)}%</span>
-          <span class="d">下跌倾向 ${down1h.toFixed(0)}%</span>
-        </div>
-        <div class="label" style="margin-top:16px;">下一个 4 小时倾向</div>
-        <div class="gauge-track">
-          <div class="gauge-up" style="width:${up4h}%"></div>
-          <div class="gauge-down" style="width:${down4h}%"></div>
-        </div>
-        <div class="gauge-labels">
-          <span class="u">上涨倾向 ${up4h.toFixed(0)}%</span>
-          <span class="d">下跌倾向 ${down4h.toFixed(0)}%</span>
-        </div>
-      </div>
-
       <div class="strategy-card">
         <div class="label">实时策略</div>
         ${stratState.status === 'lowquality' ? `
@@ -1190,6 +1152,44 @@ async function loadData(){
         <button class="reset-stats-btn" onclick="cancelStrategy('${name}'); syncCloud().then(loadData);">取消当前策略</button>
         <div class="strategy-note">${strategy.note}</div>
         `}
+      </div>
+
+      <div class="signal-card ${overall}">
+        <div>
+          <div class="label">多周期综合</div>
+          <div class="value ${overall}">${overallLabel}</div>
+        </div>
+        <div class="score">${score >= 0 ? '+' : ''}${score.toFixed(1)} / ${TOTAL_WEIGHT}</div>
+      </div>
+
+      <div class="gauge-card">
+        <div class="label">下一个 15 分钟倾向</div>
+        <div class="gauge-track">
+          <div class="gauge-up" style="width:${up15}%"></div>
+          <div class="gauge-down" style="width:${down15}%"></div>
+        </div>
+        <div class="gauge-labels">
+          <span class="u">上涨倾向 ${up15.toFixed(0)}%</span>
+          <span class="d">下跌倾向 ${down15.toFixed(0)}%</span>
+        </div>
+        <div class="label" style="margin-top:16px;">下一个 1 小时倾向</div>
+        <div class="gauge-track">
+          <div class="gauge-up" style="width:${up1h}%"></div>
+          <div class="gauge-down" style="width:${down1h}%"></div>
+        </div>
+        <div class="gauge-labels">
+          <span class="u">上涨倾向 ${up1h.toFixed(0)}%</span>
+          <span class="d">下跌倾向 ${down1h.toFixed(0)}%</span>
+        </div>
+        <div class="label" style="margin-top:16px;">下一个 4 小时倾向</div>
+        <div class="gauge-track">
+          <div class="gauge-up" style="width:${up4h}%"></div>
+          <div class="gauge-down" style="width:${down4h}%"></div>
+        </div>
+        <div class="gauge-labels">
+          <span class="u">上涨倾向 ${up4h.toFixed(0)}%</span>
+          <span class="d">下跌倾向 ${down4h.toFixed(0)}%</span>
+        </div>
       </div>
 
       <div class="table-card">
